@@ -39,8 +39,6 @@ module KaeruEra
     plugin :public
     plugin :route_csrf
     plugin :direct_call
-    plugin :not_found
-    plugin :error_handler
     plugin :render, :escape=>true, :assume_fixed_locals=>true, :template_opts=>{:chain_appends=>true, :freeze=>true, :skip_compiled_encoding_detection=>true, :engine_class=>Erubi::CaptureBlockEngine, scope_class: self, default_fixed_locals: '()', extract_fixed_locals: true}
     plugin :assets,
       :css=>%w'application.scss',
@@ -59,7 +57,6 @@ module KaeruEra
     plugin :forme_set, secret: ENV['KAERUERA_SESSION_SECRET']
     plugin :forme_erubi_capture_block
     plugin :symbol_views
-    plugin :request_aref, :raise
     plugin :disallow_multipart_parsing
     plugin :Integer_matcher_max
     plugin :typecast_params_sized_integers, :sizes=>[64], :default_size=>64
@@ -152,9 +149,13 @@ module KaeruEra
       "<a class='btn' href=\"#{modify_page(1)}\">Next Page</a>"
     end
 
+    plugin :not_found do |e|
+      view(:content=>"File not found")
+    end
+
     # If an internal error occurs, record it so that the application
     # can track its own errors.
-    error do |e|
+    plugin :error_handler do |e|
       case e
       when Roda::RodaPlugins::TypecastParams::Error
         response.status = 400
