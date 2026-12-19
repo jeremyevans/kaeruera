@@ -149,7 +149,7 @@ module KaeruEra
       "<a class='btn' href=\"#{modify_page(1)}\">Next Page</a>"
     end
 
-    plugin :not_found do |e|
+    plugin :not_found do
       view(:content=>"File not found")
     end
 
